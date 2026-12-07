@@ -2,6 +2,32 @@ import hashlib
 from flask import Flask, request, redirect, make_response
 import json, time, os
 app = Flask(__name__)
+def _user_photo(name="", username=""):
+    try:
+        users = load("users.json")
+        for u in users:
+            if username and u.get("username") == username and u.get("photo"):
+                return u.get("photo")
+        for u in users:
+            if name and u.get("name") == name and u.get("photo"):
+                return u.get("photo")
+    except:
+        pass
+    try:
+        if username and username == request.cookies.get("username",""):
+            return request.cookies.get("photo","")
+    except:
+        pass
+    return ""
+
+def _avatar_html(name="", username="", size=38):
+    ph = _user_photo(name, username)
+    if ph:
+        return f"<img src='{ph}' style='width:{size}px;height:{size}px;border-radius:50%;object-fit:cover'>"
+    ini = (name[:1].upper() if name else "?")
+    return f"<div class='avatar' style='width:{size}px;height:{size}px'>{ini}</div>"
+
+
 def save_upload(file_obj, fn):
     import os, base64
     os.makedirs("static/uploads", exist_ok=True)
@@ -139,7 +165,7 @@ def page(body, title="MB Beauty & Spa"):
         _latest = _mine[0]
         you_circle = f"<a href='/story/{_me}' style='text-decoration:none;color:#000'><div class='story'><div class='ring'><img src='{_latest['img']}' style='width:56px;height:56px;border-radius:50%;object-fit:cover'></div>You</div></a>"
     else:
-        you_circle = "<div class='story'><div class='ring'><img src='/static/uploads/profile_YuNg_Alhaji_Lumii_20260307_123233437.jpg' style='width:56px;height:56px;border-radius:50%;object-fit:cover'></div>You</div>"
+        you_circle = f"<div class='story'><div class='ring'>{_avatar_html(name, request.cookies.get('username',''), 56)}</div>You</div>"
     return f"""<meta name='viewport' content='width=device-width,initial-scale=1'><style>body{{font-family:Arial;margin:0;background:#fafafa;padding-bottom:75px}}a{{text-decoration:none;color:#000}}.top{{background:#fff;border-bottom:1px solid #dbdbdb;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:9}}.logo{{font-family:cursive;font-size:26px}}.stories{{display:flex;gap:14px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #dbdbdb}}.story{{text-align:center;font-size:12px;min-width:60px}}.ring{{width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976,#962fbf);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;margin:auto}}.card{{background:#fff;border:1px solid #dbdbdb;border-radius:12px;margin:12px;padding:12px}}.avatar{{width:38px;height:38px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976,#962fbf);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}}.row{{display:flex;align-items:center;gap:10px}}img.post{{width:100%;border-radius:8px;margin:10px 0}}input,button,select,textarea{{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}}button{{background:#0095f6;color:#fff;border:none;font-weight:bold}}.like{{background:none;color:#000;width:auto;padding:4px;font-size:18px}}.nav{{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:8px;font-size:12px;text-align:center}}.price{{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}}</style><div class='top'><span class='logo'>MB Beauty & Spa</span><span>Hi, {name}</span></div><div class='stories'><div class='story'><div class='ring'>M</div>MB Spa</div>{you_circle}<div class='story'><div class='ring'>H</div>Hair</div><div class='story'><div class='ring'>N</div>Nails</div><div class='story'><div class='ring'>S</div>Skin</div></div>{body}<div class='nav'><a href='/home'>Home</a><a href='/friends'>Friends</a><a href='/upload'>Upload</a><a href='/inbox'>Inbox</a><a href='/profile'>Profile</a></div>"""
 
 def toggle_post_like(posts, i):
@@ -192,7 +218,7 @@ def home():
     for i,p in enumerate(posts):
         comments = "".join([f"<p style='margin:4px 0'><b>{c['name']}</b> {c['text']}</p>" for c in p.get("comments",[])])
         img = f"<img class='post' src='{p['img']}'>" if p.get("img") else ""
-        cards += f"<div class='card'><div class='row'><div class='avatar'>{p['name'][:1].upper()}</div><b>{p['name']}</b></div>{img}<p>{p['text']}</p><form method='POST' style='display:inline'><input type='hidden' name='action' value='like'><input type='hidden' name='idx' value='{i}'><button class='like'>❤️ {p.get('likes',0)}</button></form>{comments}<form method='POST'><input type='hidden' name='action' value='comment'><input type='hidden' name='idx' value='{i}'><input name='text' placeholder='Add a comment...'><button>Post Comment</button></form></div>"
+        cards += f"<div class='card'><div class='row'>{_avatar_html(p['name'], p.get('username',''))}<b>{p['name']}</b></div>{img}<p>{p['text']}</p><form method='POST' style='display:inline'><input type='hidden' name='action' value='like'><input type='hidden' name='idx' value='{i}'><button class='like'>❤️ {p.get('likes',0)}</button></form>{comments}<form method='POST'><input type='hidden' name='action' value='comment'><input type='hidden' name='idx' value='{i}'><input name='text' placeholder='Add a comment...'><button>Post Comment</button></form></div>"
     if not cards: cards = "<div class='card' style='text-align:center'>Welcome to MB Beauty & Spa!<br>Be the first to post.</div>"
     body = f"<div class='card'><form method='POST' enctype='multipart/form-data'><input type='hidden' name='action' value='post'><input name='text' placeholder=\"What's on your mind, {name}?\" ><input type='file' name='photo' accept='image/*'><button>Post</button></form></div>{cards}<div class='card'><h3>Opening Hours</h3><p>Monday - Sunday: 8:00 AM - 10:00 PM</p><h3>Location</h3><p>Okpagha Community, Off Benin-Auchi Bypass, Benin City, Edo State, Nigeria</p><a href='https://www.google.com/maps/search/?api=1&query=Okpagha+Community+Off+Benin-Auchi+Bypass+Benin+City+Edo+State+Nigeria' target='_blank'><button>Get Directions</button></a><a href='https://wa.me/{WHATSAPP}' target='_blank'><button style='background:#25d366'>WhatsApp Us</button></a></div>"
     return page(body)
@@ -300,7 +326,7 @@ def home_page():
         if p.get("name") == name:
             own = f"<form method='POST'><input type='hidden' name='action' value='edit'><input type='hidden' name='idx' value='{i}'><input name='text' value='{p['text']}'><button>Edit</button></form>"
             delete_btn = f"<form method='POST'><input type='hidden' name='action' value='delete'><input type='hidden' name='idx' value='{i}'><button style='width:auto;min-width:90px;max-width:150px;display:block;float:right;background:#e41e3f;color:#ffffff;border:none;border-radius:20px;padding:6px 16px;cursor:pointer;'>Delete</button></form>"
-        users_all = load("users.json"); au = {u["name"]: u for u in users_all}.get(p["name"], {}) or {u.get("username",""): u for u in users_all}.get(p.get("username",""), {}); uph = au.get("photo","") or p.get("photo",""); av = f'<img src="{uph}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">' if uph else f'<div class="avatar">{p["name"][:1].upper()}</div>'; un = p.get("username") or au.get("username",""); ushow = f'<div style="color:#888;font-size:12px">@{un}</div>' if un else ""
+        users_all = load("users.json"); au = {u["name"]: u for u in users_all}.get(p["name"], {}) or {u.get("username",""): u for u in users_all}.get(p.get("username",""), {}); uph = _user_photo(p.get("name",""), p.get("username","")) or au.get("photo",""); av = f'<img src="{uph}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">' if uph else f'<div class="avatar">{p["name"][:1].upper()}</div>'; un = p.get("username") or au.get("username",""); ushow = f'<div style="color:#888;font-size:12px">@{un}</div>' if un else ""
         cards += f"<div class='card'><div class='row'>{av}<div><b>{p['name']}</b>{ushow}</div></div>{img}<p>{p['text']}</p><form method='POST'><input type='hidden' name='action' value='like'><input type='hidden' name='idx' value='{i}'><button style='{like_btn_style(p)}'>Like ({p.get('likes',0)})</button></form>{delete_btn}<div style='clear:both'></div>{comments}<form method='POST'><input type='hidden' name='action' value='comment'><input type='hidden' name='idx' value='{i}'><input name='text' placeholder='Add a comment...'><button>Comment</button></form>{own}</div>"
     if not cards: cards = "<div class='card'>No posts yet. Tap Upload to post!</div>"
     return page(f"<h3 style='margin:12px'>Home</h3>{cards}<div class='card'><a href='/services'><button>Services & Prices</button></a><a href='/book'><button>Book Appointment</button></a><a href='/search'><button>Search Users</button></a><a href='/admin'><button>Admin</button></a></div>")
