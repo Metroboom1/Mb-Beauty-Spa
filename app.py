@@ -334,7 +334,7 @@ def home_page():
 def friends():
     if not request.cookies.get("registered"): return redirect("/register")
     users = load("users.json"); name = request.cookies.get("name","")
-    rows = "".join([f"<a href='/chat'><div class='chatrow'><div class='avatar'>{u['name'][:1].upper()}</div><div><b>{u['name']}</b><div class='preview'>@{u.get('username','user')}</div></div></div></a>" for u in users if u["name"] != name]) or "<div class='card'>No friends yet.</div>"
+    rows = "".join([f"<a href='/chat'><div class='chatrow'>{_avatar_html(u['name'], u.get('username',''))}<div><b>{u['name']}</b><div class='preview'>@{u.get('username','user')}</div></div></div></a>" for u in users if u["name"] != name]) or "<div class='card'>No friends yet.</div>"
     return page(f"<h3 style='margin:12px'>Friends</h3>{rows}")
 @app.route("/upload", methods=["GET","POST"])
 def upload():
@@ -360,7 +360,7 @@ def search():
     if not request.cookies.get("registered"): return redirect("/register")
     users = load("users.json"); q = request.form.get("q","").strip().lower() if request.method == "POST" else ""
     found = [u for u in users if q in u["name"].lower()] if q else users
-    rows = "".join([f"<div class='chatrow'><div class='avatar'>{u['name'][:1].upper()}</div><div><b>{u['name']}</b><div class='preview'>@{u.get('username','user')}</div></div></div>" for u in found]) or "<div class='card'>No users found.</div>"
+    rows = "".join([f"<div class='chatrow'>{_avatar_html(u['name'], u.get('username',''))}<div><b>{u['name']}</b><div class='preview'>@{u.get('username','user')}</div></div></div>" for u in found]) or "<div class='card'>No users found.</div>"
     return page(f"<div class='card'><h3>Search Users</h3><form method='POST'><input name='q' placeholder='Search by name...'><button>Search</button></form></div>{rows}")
 @app.route("/admin")
 def admin():
@@ -388,7 +388,7 @@ def profile_photo():
 def profile():
     if not request.cookies.get("registered"): return redirect("/register")
     name = request.cookies.get("name","Guest"); username = request.cookies.get("username","")
-    photo = request.cookies.get("photo","")
+    photo = _user_photo(name, request.cookies.get("username","")) or request.cookies.get("photo","")
     pic = f"<img src='{photo}' style='width:80px;height:80px;border-radius:50%;object-fit:cover'>" if photo else f"<div class='avatar' style='width:80px;height:80px;font-size:32px'><img src='/static/uploads/profile_YuNg_Alhaji_Lumii_20260307_123233437.jpg' style='width:56px;height:56px;border-radius:50%;object-fit:cover'></div>"
     posts = load("posts.json"); mine = [p for p in posts if p.get("name")==name]
     grid = "".join([f"<img src='{p['img']}' style='width:32%;border-radius:6px;margin:2px'>" for p in mine if p.get("img")]) or "<p>No posts yet.</p>"
