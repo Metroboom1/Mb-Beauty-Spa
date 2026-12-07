@@ -283,6 +283,12 @@ def profile_photo():
     if f and f.filename:
         fn = "profile_" + request.cookies.get("name","user").replace(" ","_") + "_" + f.filename.replace(" ","_")
         f.save("static/uploads/"+fn)
+        users = load("users.json")
+        uname = request.cookies.get("username","")
+        for u in users:
+            if u.get("username") == uname:
+                u["photo"] = "/static/uploads/"+fn
+        save("users.json", users)
         r = make_response(redirect("/profile")); r.set_cookie("photo", "/static/uploads/"+fn); return r
     return redirect("/profile")
 @app.route("/profile")
