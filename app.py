@@ -960,5 +960,14 @@ def verify():
 
 
 
+
+@app.route('/manifest.json')
+def manifest_route():
+    return app.send_static_file('manifest.json')
+
+@app.route('/sw.js')
+def sw_route():
+    return app.send_static_file('sw.js')
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5001, debug=True)
