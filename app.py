@@ -2,6 +2,48 @@ import hashlib
 from flask import Flask, request, redirect, make_response
 import json, time, os
 app = Flask(__name__)
+def save_upload(file_obj, fn):
+    import os, base64
+    os.makedirs("static/uploads", exist_ok=True)
+    try:
+        data = file_obj.read()
+    except:
+        data = b""
+    try:
+        with open("static/uploads/"+fn, "wb") as out:
+            out.write(data)
+    except:
+        pass
+    if _DB_URL and data:
+        try:
+            conn = _db_conn(); cur = conn.cursor()
+            cur.execute("INSERT INTO kv_store(k,v) VALUES(%s,%s) ON CONFLICT(k) DO UPDATE SET v=EXCLUDED.v", ("file:"+fn, base64.b64encode(data).decode()))
+            conn.commit(); conn.close()
+        except Exception as e:
+            print("file db save error:", e)
+
+@app.route("/static/uploads/<path:fn>")
+def serve_upload_db(fn):
+    import os, base64
+    from flask import send_file, Response, abort
+    local = "static/uploads/"+fn
+    if os.path.exists(local):
+        return send_file(local)
+    if _DB_URL:
+        try:
+            conn = _db_conn(); cur = conn.cursor()
+            cur.execute("SELECT v FROM kv_store WHERE k=%s", ("file:"+fn,))
+            row = cur.fetchone(); conn.close()
+            if row:
+                data = base64.b64decode(row[0])
+                ext = fn.rsplit(".",1)[-1].lower() if "." in fn else "jpg"
+                mime = "image/png" if ext=="png" else "image/jpeg"
+                return Response(data, mimetype=mime)
+        except Exception as e:
+            print("file db load error:", e)
+    abort(404)
+
+
 
 # === AUTO SAVE ALL DATA ===
 import os, json, shutil, datetime
@@ -136,7 +178,7 @@ def home():
             txt = request.form.get("text","").strip(); img = ""
             f = request.files.get("photo")
             if f and f.filename:
-                fn = f.filename.replace(" ","_"); f.save("static/uploads/"+fn); img = "/static/uploads/"+fn
+                fn = f.filename.replace(" ","_"); save_upload(f, fn); img = "/static/uploads/"+fn
             if txt or img: posts.insert(0, {"name":name,"username":request.cookies.get("username",""),"photo":request.cookies.get("photo",""),"text":txt,"img":img,"likes":0,"comments":[]}); save("posts.json", posts)
         elif a == "like":
             i = int(request.form.get("idx","0"))
@@ -276,7 +318,7 @@ def upload():
         txt = request.form.get("text","").strip(); img = ""
         f = request.files.get("photo")
         if f and f.filename:
-            fn = f.filename.replace(" ","_"); f.save("static/uploads/"+fn); img = "/static/uploads/"+fn
+            fn = f.filename.replace(" ","_"); save_upload(f, fn); img = "/static/uploads/"+fn
         if txt or img:
             posts = load("posts.json"); posts.insert(0, {"name":name,"username":request.cookies.get("username",""),"photo":request.cookies.get("photo",""),"text":txt,"img":img,"likes":0,"comments":[]}); save("posts.json", posts)
         return redirect("/home")
@@ -307,7 +349,7 @@ def profile_photo():
     f = request.files.get("photo")
     if f and f.filename:
         fn = "profile_" + request.cookies.get("name","user").replace(" ","_") + "_" + f.filename.replace(" ","_")
-        f.save("static/uploads/"+fn)
+        save_upload(f, fn)
         users = load("users.json")
         uname = request.cookies.get("username","")
         for u in users:
@@ -343,7 +385,7 @@ def stories_page():
         f = request.files.get("story") or request.files.get("photo")
         if f and f.filename:
             fn = "story_" + name.replace(" ","_") + "_" + f.filename.replace(" ","_")
-            f.save("static/uploads/" + fn)
+            save_upload(f, fn)
             stories.insert(0, {"name": name, "img": "/static/uploads/" + fn, "time": time.time()})
             try:
                 save("stories.json", stories)
