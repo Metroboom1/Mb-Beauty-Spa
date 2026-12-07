@@ -52,10 +52,35 @@ def hash_pw(pw): return hashlib.sha256(pw.encode()).hexdigest()
 
 WHATSAPP = "2340000000000"
 os.makedirs("static/uploads", exist_ok=True)
+import os as _os
+_DB_URL = _os.environ.get("DATABASE_URL", "")
+def _db_conn():
+    import psycopg2
+    conn = psycopg2.connect(_DB_URL, sslmode="require")
+    cur = conn.cursor()
+    cur.execute("CREATE TABLE IF NOT EXISTS kv_store (k TEXT PRIMARY KEY, v TEXT)")
+    conn.commit()
+    return conn
 def load(f):
+    if _DB_URL:
+        try:
+            conn = _db_conn(); cur = conn.cursor()
+            cur.execute("SELECT v FROM kv_store WHERE k=%s", (f,))
+            row = cur.fetchone(); conn.close()
+            return json.loads(row[0]) if row else []
+        except Exception as e:
+            print("DB load error:", e); return []
     try: return json.load(open(f))
     except: return []
-def save(f, d): json.dump(d, open(f, "w"))
+def save(f, d):
+    if _DB_URL:
+        try:
+            conn = _db_conn(); cur = conn.cursor()
+            cur.execute("INSERT INTO kv_store(k,v) VALUES(%s,%s) ON CONFLICT(k) DO UPDATE SET v=EXCLUDED.v", (f, json.dumps(d)))
+            conn.commit(); conn.close(); return
+        except Exception as e:
+            print("DB save error:", e)
+    json.dump(d, open(f, "w"))
 def page(body, title="MB Beauty & Spa"):
     name = request.cookies.get("name","")
     if not request.cookies.get("registered"):
