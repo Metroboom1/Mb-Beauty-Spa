@@ -1,0 +1,25 @@
+nohup: ignoring input
+/data/data/com.termux/files/home/MB_Beauty_Spa/app.py:380: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+  let isStory = path.startsWith('/story/') || /^\/s\d+$/.test(path);
+/data/data/com.termux/files/home/MB_Beauty_Spa/app.py:574: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+  if(/^s\d+$/.test(owner)){
+/data/data/com.termux/files/home/MB_Beauty_Spa/app.py:780: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+  let m = href.match(/like\/(.+)$/);
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://100.65.221.244:5001
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+/data/data/com.termux/files/home/MB_Beauty_Spa/app.py:380: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+  let isStory = path.startsWith('/story/') || /^\/s\d+$/.test(path);
+/data/data/com.termux/files/home/MB_Beauty_Spa/app.py:574: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+  if(/^s\d+$/.test(owner)){
+/data/data/com.termux/files/home/MB_Beauty_Spa/app.py:780: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+  let m = href.match(/like\/(.+)$/);
+ * Debugger is active!
+ * Debugger PIN: 104-383-311
+/data/data/com.termux/files/usr/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-iqi1lil_'}
+  warnings.warn(
