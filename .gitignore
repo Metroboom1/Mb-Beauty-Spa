@@ -1,3 +1,5 @@
 backups/
 __pycache__/
 server.log
+keepalive.sh
+keepalive.log
