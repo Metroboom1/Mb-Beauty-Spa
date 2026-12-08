@@ -1,11 +1,11 @@
 import hashlib
+import time
 from flask import Flask, request, redirect, make_response
 import json, os
-app = Flask(__name__)
-# patch19
 # patch18
 # patch16
 # patch15
+app = Flask(__name__)
 COUNTRIES = [("+234","Nigeria"),("+233","Ghana"),("+254","Kenya"),("+27","South Africa"),("+20","Egypt"),("+212","Morocco"),("+213","Algeria"),("+216","Tunisia"),("+251","Ethiopia"),("+256","Uganda"),("+255","Tanzania"),("+237","Cameroon"),("+225","Ivory Coast"),("+221","Senegal"),("+223","Mali"),("+226","Burkina Faso"),("+227","Niger"),("+228","Togo"),("+229","Benin"),("+232","Sierra Leone"),("+231","Liberia"),("+220","Gambia"),("+224","Guinea"),("+230","Mauritius"),("+244","Angola"),("+243","DR Congo"),("+242","Congo"),("+241","Gabon"),("+235","Chad"),("+249","Sudan"),("+211","South Sudan"),("+252","Somalia"),("+260","Zambia"),("+263","Zimbabwe"),("+264","Namibia"),("+267","Botswana"),("+261","Madagascar"),("+258","Mozambique"),("+265","Malawi"),("+250","Rwanda"),("+1","USA/Canada"),("+44","UK"),("+49","Germany"),("+33","France"),("+39","Italy"),("+34","Spain"),("+31","Netherlands"),("+32","Belgium"),("+41","Switzerland"),("+43","Austria"),("+46","Sweden"),("+47","Norway"),("+45","Denmark"),("+358","Finland"),("+353","Ireland"),("+351","Portugal"),("+30","Greece"),("+48","Poland"),("+380","Ukraine"),("+7","Russia"),("+90","Turkey"),("+966","Saudi Arabia"),("+971","UAE"),("+974","Qatar"),("+965","Kuwait"),("+973","Bahrain"),("+968","Oman"),("+962","Jordan"),("+961","Lebanon"),("+964","Iraq"),("+98","Iran"),("+972","Israel"),("+91","India"),("+92","Pakistan"),("+880","Bangladesh"),("+94","Sri Lanka"),("+977","Nepal"),("+86","China"),("+81","Japan"),("+82","South Korea"),("+65","Singapore"),("+60","Malaysia"),("+62","Indonesia"),("+63","Philippines"),("+66","Thailand"),("+84","Vietnam"),("+61","Australia"),("+64","New Zealand"),("+55","Brazil"),("+52","Mexico"),("+54","Argentina"),("+56","Chile"),("+57","Colombia"),("+51","Peru")]
 def country_select():
     opts = "".join([f"<option value='{c}'>{c} {n}</option>" for c,n in COUNTRIES])
@@ -20,14 +20,25 @@ def load(f):
 def save(f, d): json.dump(d, open(f, "w"))
 def page(body, title="MB Beauty & Spa"):
     name = request.cookies.get("name","")
+    uph = ""
+    try:
+        _data = json.load(open("users.json"))
+        _users = _data.values() if isinstance(_data, dict) else _data
+        for _u in _users:
+            if isinstance(_u, dict) and (_u.get("name") == name or _u.get("username") == name):
+                uph = _u.get("photo") or ""
+                break
+    except Exception:
+        pass
+    you_ring = f"<img src='{uph}' style='width:100%;height:100%;border-radius:50%;object-fit:cover;display:block'>" if uph else (name[:1].upper() if name else "Y")
     if not request.cookies.get("registered"):
         return f"<meta name='viewport' content='width=device-width,initial-scale=1'><style>body{{font-family:Arial;margin:0;background:#fafafa}}header{{background:linear-gradient(45deg,#d62976,#962fbf);color:#fff;padding:24px;text-align:center}}input,button,select,textarea{{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}}button{{background:#0095f6;color:#fff;border:none;font-weight:bold}}.card{{background:#fff;margin:14px;padding:16px;border-radius:12px;border:1px solid #dbdbdb}}</style><header><h1>Welcome to MB Beauty & Spa</h1><p style='font-family:cursive;font-size:24px'>Your beauty is our concern</p></header>{body}"
-    return f"""<meta name='viewport' content='width=device-width,initial-scale=1'><style>body{{font-family:Arial;margin:0;background:#fafafa;padding-bottom:75px}}a{{text-decoration:none;color:#000}}.top{{background:#fff;border-bottom:1px solid #dbdbdb;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:9}}.logo{{font-family:cursive;font-size:26px}}.stories{{display:flex;gap:14px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #dbdbdb}}.story{{text-align:center;font-size:12px;min-width:60px}}.ring{{width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976,#962fbf);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;margin:auto}}.card{{background:#fff;border:1px solid #dbdbdb;border-radius:12px;margin:12px;padding:12px}}.avatar{{width:38px;height:38px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976,#962fbf);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}}.row{{display:flex;align-items:center;gap:10px}}img.post{{width:100%;border-radius:8px;margin:10px 0}}input,button,select,textarea{{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}}button{{background:#0095f6;color:#fff;border:none;font-weight:bold}}.like{{background:none;color:#000;width:auto;padding:4px;font-size:18px}}.nav{{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:8px;font-size:12px;text-align:center}}.price{{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}}</style><div class='top'><span class='logo'>MB Beauty & Spa</span><span>Hi, {name}</span></div><div class='stories'><div class='story'><div class='ring'>M</div>MB Spa</div><div class='story'><div class='ring'><img src='/static/uploads/profile_YuNg_Alhaji_Lumii_20260307_123233437.jpg' style='width:56px;height:56px;border-radius:50%;object-fit:cover'></div>You</div><div class='story'><div class='ring'>H</div>Hair</div><div class='story'><div class='ring'>N</div>Nails</div><div class='story'><div class='ring'>S</div>Skin</div></div>{body}<div class='nav'><a href='/home'>Home</a><a href='/friends'>Friends</a><a href='/upload'>Upload</a><a href='/inbox'>Inbox</a><a href='/profile'>Profile</a></div>"""
+    return f"""<meta name='viewport' content='width=device-width,initial-scale=1'><style>body{{font-family:Arial;margin:0;background:#fafafa;padding-bottom:75px}}a{{text-decoration:none;color:#000}}.top{{background:#fff;border-bottom:1px solid #dbdbdb;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:9}}.logo{{font-family:cursive;font-size:26px}}.stories{{display:flex;gap:14px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #dbdbdb}}.story{{text-align:center;font-size:12px;min-width:60px}}.ring{{width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976,#962fbf);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;margin:auto}}.card{{background:#fff;border:1px solid #dbdbdb;border-radius:12px;margin:12px;padding:12px}}.avatar{{width:38px;height:38px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976,#962fbf);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}}.row{{display:flex;align-items:center;gap:10px}}img.post{{width:100%;border-radius:8px;margin:10px 0}}input,button,select,textarea{{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}}button{{background:#0095f6;color:#fff;border:none;font-weight:bold}}.like{{background:none;color:#000;width:auto;padding:4px;font-size:18px}}.nav{{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:8px;font-size:12px;text-align:center}}.price{{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}}</style><div class='top'><span class='logo'>MB Beauty & Spa</span><span>Hi, {name}</span></div><div class='stories'><div class='story'><div class='ring'>M</div>MB Spa</div><div class='story'><div class='ring'>{you_ring}</div>You</div><div class='story'><div class='ring'>H</div>Hair</div><div class='story'><div class='ring'>N</div>Nails</div><div class='story'><div class='ring'>S</div>Skin</div></div>{body}<div class='nav'><a href='/home'>Home</a><a href='/friends'>Friends</a><a href='/upload'>Upload</a><a href='/inbox'>Inbox</a><a href='/profile'>Profile</a></div>"""
 @app.route("/", methods=["GET","POST"])
 def home():
     if not request.cookies.get("registered"):
         return redirect("/register")
-    posts = load("posts.json"); name = request.cookies.get("name","Guest")
+    posts = load("posts.json"); name = request.cookies.get("name","Guest"); umap = {**{u.get("name",""):u for u in load("users.json")}, **{u.get("username",""):u for u in load("users.json")}}
     if request.method == "POST":
         a = request.form.get("action")
         if a == "post":
@@ -131,7 +142,7 @@ def chat():
 @app.route("/home", methods=["GET","POST"])
 def home_page():
     if not request.cookies.get("registered"): return redirect("/register")
-    posts = load("posts.json"); name = request.cookies.get("name","Guest")
+    posts = load("posts.json"); name = request.cookies.get("name","Guest"); umap = {**{u.get("name",""):u for u in load("users.json")}, **{u.get("username",""):u for u in load("users.json")}}
     if request.method == "POST":
         a = request.form.get("action"); idx = request.form.get("idx","")
         try: i = int(idx)
@@ -154,9 +165,16 @@ def home_page():
         own = ""
         if p.get("name") == name:
             own = f"<form method='POST'><input type='hidden' name='action' value='edit'><input type='hidden' name='idx' value='{i}'><input name='text' value='{p['text']}'><button>Edit</button></form><form method='POST'><input type='hidden' name='action' value='delete'><input type='hidden' name='idx' value='{i}'><button style='background:#e41e3f'>Delete</button></form>"
-        au = {u["name"]: u for u in load("users.json")}.get(p["name"], {}); uph = p.get("photo") or au.get("photo",""); av = f"<img src='{uph}' style='width:36px;height:36px;border-radius:50%;object-fit:cover'>" if uph else f"<div class='avatar'>{p['name'][:1].upper()}</div>"; un = p.get("username") or au.get("username",""); ushow = f"<div style='color:#888;font-size:12px'>@{un}</div>" if un else ""
+        au = umap.get(p["name"]) or umap.get(p.get("username","")) or {}; uph = au.get("photo","") or p.get("photo") or ""; av = f"<img src='{uph}?v=2' style='width:36px;height:36px;border-radius:50%;object-fit:cover'>" if uph else f"<div class='avatar'>{p['name'][:1].upper()}</div>"; un = p.get("username") or au.get("username",""); ushow = f"<div style='color:#888;font-size:12px'>@{un}</div>" if un else ""
         cards += f"<div class='card'><div class='row'>{av}<div><b>{p['name']}</b>{ushow}</div></div>{img}<p>{p['text']}</p><form method='POST'><input type='hidden' name='action' value='like'><input type='hidden' name='idx' value='{i}'><button>Like ({p.get('likes',0)})</button></form>{comments}<form method='POST'><input type='hidden' name='action' value='comment'><input type='hidden' name='idx' value='{i}'><input name='text' placeholder='Add a comment...'><button>Comment</button></form>{own}</div>"
     if not cards: cards = "<div class='card'>No posts yet. Tap Upload to post!</div>"
+    stories=[x for x in load("stories.json") if int(time.time())-int(x.get("ts",0))<86400]
+    sbar="<div class='card'><b>Stories</b> <a href='/story/upload'><button>+ Add Story</button></a><div style='display:flex;gap:10px;overflow-x:auto;margin-top:8px'>"
+    for x in stories:
+        im=x.get('img',''); nm=x.get('name','')
+        sbar+=f"<div style='text-align:center'><a href='{im}'><img src='{im}' style='width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #e91e63'></a><div style='font-size:11px'>{nm}</div></div>"
+    sbar+="</div></div>"
+    cards=sbar+cards
     return page(f"<h3 style='margin:12px'>Home</h3>{cards}<div class='card'><a href='/services'><button>Services & Prices</button></a><a href='/book'><button>Book Appointment</button></a><a href='/search'><button>Search Users</button></a><a href='/admin'><button>Admin</button></a></div>")
 @app.route("/friends")
 def friends():
@@ -177,6 +195,20 @@ def upload():
             posts = load("posts.json"); posts.insert(0, {"name":name,"username":request.cookies.get("username",""),"photo":request.cookies.get("photo",""),"text":txt,"img":img,"likes":0,"comments":[]}); save("posts.json", posts)
         return redirect("/home")
     return page("<div class='card'><h3>Upload Post</h3><form method='POST' enctype='multipart/form-data'><input name='text' placeholder='Write a caption...'><input type='file' name='photo' accept='image/*'><button>Upload</button></form></div>")
+
+@app.route("/story/upload", methods=["GET","POST"])
+def story_upload():
+    if request.method=="POST":
+        f=request.files.get("file")
+        if f and f.filename:
+            fn=f.filename.replace(" ","_")
+            f.save(f"static/uploads/{fn}")
+            stories=load("stories.json")
+            stories.insert(0, {"name":request.cookies.get("name","Guest"), "username":request.cookies.get("username",""), "img":f"/static/uploads/{fn}", "ts":int(time.time())})
+            save("stories.json", stories)
+        return redirect("/home")
+    return page("<h3 style='margin:12px'>Add Story</h3><div class='card'><form method='POST' enctype='multipart/form-data'><input type='file' name='file' accept='image/*'><button>Add Story</button></form></div>")
+
 @app.route("/inbox")
 def inbox():
     if not request.cookies.get("registered"): return redirect("/register")
@@ -204,6 +236,11 @@ def profile_photo():
     if f and f.filename:
         fn = "profile_" + request.cookies.get("name","user").replace(" ","_") + "_" + f.filename.replace(" ","_")
         f.save("static/uploads/"+fn)
+        us = load("users.json")
+        for u in us:
+            if u.get("name")==request.cookies.get("name") or u.get("username")==request.cookies.get("username"):
+                u["photo"]="/static/uploads/"+fn; u["pic"]="/static/uploads/"+fn
+        save("users.json", us)
         r = make_response(redirect("/profile")); r.set_cookie("photo", "/static/uploads/"+fn); return r
     return redirect("/profile")
 @app.route("/profile")
@@ -211,7 +248,7 @@ def profile():
     if not request.cookies.get("registered"): return redirect("/register")
     name = request.cookies.get("name","Guest"); username = request.cookies.get("username","")
     photo = request.cookies.get("photo","")
-    pic = f"<img src='{photo}' style='width:80px;height:80px;border-radius:50%;object-fit:cover'>" if photo else f"<div class='avatar' style='width:80px;height:80px;font-size:32px'><img src='/static/uploads/profile_YuNg_Alhaji_Lumii_20260307_123233437.jpg' style='width:56px;height:56px;border-radius:50%;object-fit:cover'></div>"
+    pic = f"<img src='{photo}' style='width:80px;height:80px;border-radius:50%;object-fit:cover'>" if photo else f"<div class='avatar' style='width:80px;height:80px;font-size:32px'>{name[:1].upper()}</div>"
     posts = load("posts.json"); mine = [p for p in posts if p.get("name")==name]
     grid = "".join([f"<img src='{p['img']}' style='width:32%;border-radius:6px;margin:2px'>" for p in mine if p.get("img")]) or "<p>No posts yet.</p>"
     uname = f"<p style='color:#666;margin:-10px 0 10px 0'>@{username}</p>" if username else ""
@@ -219,5 +256,26 @@ def profile():
 @app.route("/logout")
 def logout():
     r = make_response(redirect("/register")); r.delete_cookie("registered"); r.delete_cookie("name"); r.delete_cookie("phone"); return r
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    
+
+@app.route('/manifest.json')
+def manifest():
+    return app.send_static_file('manifest.json')
+
+@app.route('/sw.js')
+def sw():
+    return app.send_static_file('sw.js')
+
+@app.after_request
+def add_pwa(resp):
+    try:
+        if resp.content_type and 'text/html' in resp.content_type:
+            html = resp.get_data(as_text=True)
+            if 'manifest.json' not in html:
+                tags = '<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/static/icon-192.png"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script>'
+                resp.set_data(tags + html)
+    except Exception:
+        pass
+    return resp
+
+app.run(host="0.0.0.0", port=5001, debug=True)
