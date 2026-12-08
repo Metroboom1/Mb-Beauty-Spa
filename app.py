@@ -12,7 +12,7 @@ def country_select():
     return f"<select name='code' style='width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:6px'>{opts}</select>"
 def hash_pw(pw): return hashlib.sha256(pw.encode()).hexdigest()
 
-WHATSAPP = "2340000000000"
+WHATSAPP = "2349131459363"
 os.makedirs("static/uploads", exist_ok=True)
 _DBURL = os.environ.get("DATABASE_URL", "")
 def _db():
