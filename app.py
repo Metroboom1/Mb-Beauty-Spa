@@ -278,7 +278,13 @@ def profile():
     posts = load("posts.json"); mine = [p for p in posts if p.get("name")==name]
     grid = "".join([f"<img src='{p['img']}' style='width:32%;border-radius:6px;margin:2px'>" for p in mine if p.get("img")]) or "<p>No posts yet.</p>"
     uname = f"<p style='color:#666;margin:-10px 0 10px 0'>@{username}</p>" if username else ""
-    return page(f"<div class='card' style='text-align:center'>{pic}<h3>{name}</h3>{uname}<form method='POST' action='/profile/photo' enctype='multipart/form-data'><input type='file' name='photo' accept='image/*'><button>Upload Profile Photo</button></form><a href='/logout'><button>Logout</button></a></div><div class='card'><h3>My Posts ({len(mine)})</h3>{grid}</div>")
+    return page(f"<div class='card' style='text-align:center'>{pic}<h3>{name}</h3>{uname}<form method='POST' action='/profile/photo' enctype='multipart/form-data'><input type='file' name='photo' accept='image/*'><button>Upload Profile Photo</button></form><a href='/settings'><button>Settings</button></a> <a href='/logout'><button>Logout</button></a></div><div class='card'><h3>My Posts ({len(mine)})</h3>{grid}</div>")
+
+@app.route("/settings")
+def settings():
+    if not request.cookies.get("registered"): return redirect("/register")
+    return page("<div class='card' style='text-align:center'><h3>Settings</h3><p>Settings page coming soon.</p><a href='/profile'><button>Back to Profile</button></a></div>")
+
 @app.route("/logout")
 def logout():
     r = make_response(redirect("/register")); r.delete_cookie("registered"); r.delete_cookie("name"); r.delete_cookie("phone"); return r
