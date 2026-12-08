@@ -1,7 +1,2 @@
-patch_*.py
-patch.py
-*_backup.json
-server.log
+backups/
 __pycache__/
-*.pyc
-app.py.bak*
